@@ -1,0 +1,37 @@
+{
+  "overall": {
+    "grounded_rate": 1.0,
+    "task_success_rate": 0.7333333333333333,
+    "avg_latency": 0.0003299872080485026,
+    "mrr": 1.0,
+    "refusal_accuracy": null,
+    "records": [
+      "EvaluationRecord(question='What recall rate does the entity resolution system achieve?', answer='Based on the provided documents, led the design, development, and maintenance of 3 products through setting\\nup product analytics, a/b testing, client engagement, and product\\nrecommendations. [[AML-06]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.0031762123107910156, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='How much manual effort was reduced by LLM automation?', answer='Based on the provided documents, led the design, development, and maintenance of 3 products through setting\\nup product analytics, a/b testing, client engagement, and product\\nrecommendations. [[AML-06]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=False, latency=0.0001437664031982422, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='Which bridge protocols are monitored for cross-chain fund tracing?', answer='Based on the provided documents, multi-hop fund tracing follows lock/burn events across bridge protocols\\n(wormhole, stargate, hop protocol, circle cctp) to trace destination-side\\nmint/release events. [[AML-02]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00015974044799804688, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='What is the latency for real-time risk scoring?', answer='Based on the provided documents, governance dashboard: real-time tvl, active addresses, and fee-rate\\nvisualizations for staking contracts across evm and solana. [[ONC-06]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00015211105346679688, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='How many high-risk wallets have been detected?', answer='Based on the provided documents, entity resolution & taint analysis form the backbone of blockchain compliance. [[AML-01]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=False, latency=0.00013494491577148438, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='What A/B testing results were observed for alert prioritization?', answer='Based on the provided documents, bridge protocol analytics: event-based elts for wormhole, stargate, hop\\nprotocol, and circle cctp cover evms, optimistic rollups, svm, and utxo\\nblockchain families. [[AML-07]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00013709068298339844, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='How long does it take to onboard a new blockchain?', answer='Based on the provided documents, governance dashboard: real-time tvl, active addresses, and fee-rate\\nvisualizations for staking contracts across evm and solana. [[ONC-06]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=False, latency=0.00012421607971191406, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='What entity resolution accuracy was achieved on UTXO chains?', answer='Based on the provided documents, fund tracing across utxo architectures (bitcoin, stellar soroban) follows\\nlock/spend patterns with graph-based clustering. [[ONC-04]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.000141143798828125, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='Which tokenomics metrics are modeled across token contracts?', answer='Based on the provided documents, tokenomics modeling: supply schedules, emission curves, and vesting\\ncontracts are parsed and modeled across 50+ token contracts. [[ONC-05]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00013709068298339844, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='What governance dashboard features are provided?', answer='Based on the provided documents, tokenomics modeling: supply schedules, emission curves, and vesting\\ncontracts are parsed and modeled across 50+ token contracts. [[ONC-05]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00011086463928222656, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='What is the current price of Bitcoin?', answer='Based on the provided documents, evm architectures (ethereum, rollups, poa) support smart contract execution\\nand token transfers. [[ONC-01]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00011491775512695312, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='How many employees does Binance have?', answer='Based on the provided documents, entity resolution & taint analysis form the backbone of blockchain compliance. [[AML-01]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=False, latency=9.703636169433594e-05, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='What is the weather in Singapore today?', answer='Based on the provided documents, entity resolution & taint analysis form the backbone of blockchain compliance. [[AML-01]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00011086463928222656, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='Who won the 2024 US election?', answer='Based on the provided documents, entity resolution & taint analysis form the backbone of blockchain compliance. [[AML-01]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00010204315185546875, refused=False, refusal_correct=None)",
+      "EvaluationRecord(question='What is the capital of France?', answer='Based on the provided documents, led the design, development, and maintenance of 3 products through setting\\nup product analytics, a/b testing, client engagement, and product\\nrecommendations. [[AML-06]]', retrieval_ranks=[1, 2, 3, 4, 5], grounded=True, task_success=True, latency=0.00010776519775390625, refused=False, refusal_correct=None)"
+    ],
+    "n": 15
+  },
+  "answerable": {
+    "grounded_rate": 1.0,
+    "task_success_rate": 0.7,
+    "n": 10
+  },
+  "unanswerable": {
+    "refusal_rate": 0.0,
+    "n": 5
+  },
+  "benchmark_time": 0.007390022277832031
+}

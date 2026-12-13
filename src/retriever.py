@@ -22,6 +22,11 @@ except ImportError:  # pragma: no cover - dependency may be absent in minimal in
     faiss = None  # type: ignore[assignment]
     np = None  # type: ignore[assignment]
 
+try:
+    from sentence_transformers import CrossEncoder  # type: ignore
+except ImportError:  # pragma: no cover - dependency may be absent in minimal installs
+    CrossEncoder = None  # type: ignore[assignment]
+
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 
@@ -150,17 +155,26 @@ def reciprocal_rank_fusion(
 
 
 class HybridRetriever:
-    """Combines dense (FAISS) and sparse (BM25) retrieval with RRF fusion."""
+    """Combines dense (FAISS) and sparse (BM25) retrieval with RRF fusion.
 
-    def __init__(self, vector_store: FaissVectorStore, bm25: BM25Retriever):
+    Optionally applies a cross-encoder reranker after fusion to improve
+    context precision on the top candidates.
+    """
+
+    def __init__(self, vector_store: FaissVectorStore, bm25: BM25Retriever, reranker=None):
         self.vector_store = vector_store
         self.bm25 = bm25
+        self.reranker = reranker
 
     def search(self, query: str, top_k: int = 5) -> List[tuple[Chunk, float]]:
         dense = self.vector_store.search(query, top_k * 2)
         sparse = self.bm25.search(query, top_k * 2)
         fused = reciprocal_rank_fusion([dense, sparse])
-        return fused[:top_k]
+        if self.reranker is not None:
+            fused = self.reranker.rerank(query, fused, top_k=top_k)
+        else:
+            fused = fused[:top_k]
+        return fused
 
 
 @dataclass
@@ -194,3 +208,32 @@ class GroundedRetrieval:
 
     def cited_chunks(self, results: List[RetrievalResult]) -> List[Chunk]:
         return [r.chunk for r in results]
+
+
+class CrossEncoderReranker:
+    """Cross-encoder reranker for improving context precision after hybrid retrieval.
+
+    Uses a sentence-transformers CrossEncoder model (e.g., BAAI/bge-reranker-base)
+    to score (query, chunk) pairs and re-rank the top candidates.
+    """
+
+    def __init__(self, model_name: str = "BAAI/bge-reranker-base"):
+        self.model_name = model_name
+        self.model = None
+        if CrossEncoder is None:
+            return
+        try:
+            self.model = CrossEncoder(model_name)
+        except Exception:
+            self.model = None
+
+    def is_available(self) -> bool:
+        return self.model is not None
+
+    def rerank(self, query: str, results: List[tuple[Chunk, float]], top_k: int = 5) -> List[tuple[Chunk, float]]:
+        if self.model is None or not results:
+            return results[:top_k]
+        pairs = [[query, chunk.text] for chunk, _ in results]
+        scores = self.model.predict(pairs)
+        reranked = sorted(zip(results, scores), key=lambda x: x[1], reverse=True)
+        return [(chunk, float(score)) for (chunk, _), score in reranked][:top_k]

@@ -4,6 +4,7 @@ Usage:
     python -m src.main --questions "Q1" "Q2" ...
     python -m src.main --interactive
     python -m src.main --benchmark
+    python -m src.main --ragas
 
 The benchmark uses the built-in AML/on-chain document corpus and a
 synthetic QA dataset covering answerable + unanswerable questions.
@@ -25,6 +26,7 @@ from src.retriever import (
     FaissVectorStore,
     GroundedRetrieval,
     HybridRetriever,
+    CrossEncoderReranker,
 )
 
 
@@ -42,10 +44,9 @@ class MockEmbeddings:
         if text in self._cache:
             return self._cache[text]
         import hashlib
-
-        h = hashlib.md5(text.encode()).hexdigest()
         import math
 
+        h = hashlib.md5(text.encode()).hexdigest()
         vec = [
             math.sin(int(h[i : i + 2], 16) / 255.0 * 2 * math.pi)
             for i in range(0, min(len(h), self.dimension * 2), 2)
@@ -64,33 +65,71 @@ class MockLLM:
     questions (no retrieval results), returns None to trigger refusal.
     """
 
-    def __call__(self, question: str, context: str) -> Optional[str]:
+    def __call__(self, question: str, context: str):
         if not context or not context.strip():
             return None
-        # Simple extractive answer: return first full sentence of top chunk.
         import re
 
-        # Strip citation markers like [[AML-03]] or [AML-03]
         cleaned = re.sub(r"\[\[[^\]]*\]\]", "", context)
         cleaned = re.sub(r"\[[^\]]*\]", "", cleaned)
         sentences = re.split(r"(?<=[.!?])\s+", cleaned.strip())
         first = sentences[0].strip() if sentences else cleaned.strip()
-        # Find the citation from the original context
         citations = re.findall(r"\[\[[^\]]*\]\]|\[[^\]]*\]", context)
         citation = citations[0] if citations else "[AML-01]"
-        answer = f"Based on the provided documents, {first.lower()} {citation}"
-        return answer
+        return f"Based on the provided documents, {first.lower()} {citation}"
 
 
 def build_retriever() -> GroundedRetrieval:
-    """Build hybrid retriever with mock embeddings over ALL_CHUNKS."""
+    """Build hybrid retriever with mock embeddings over ALL_CHUNKS.
+
+    Wires in a cross-encoder reranker (BAAI/bge-reranker-base) so that
+    after RRF fusion the top candidates are re-ranked by question-chunk
+    relevance. Falls back to pure hybrid retrieval if the reranker model
+    is unavailable (e.g., missing sentence-transformers install).
+    """
     embeddings = MockEmbeddings(dimension=384)
     vector_store = FaissVectorStore(embeddings, dimension=384)
     vector_store.add_chunks(ALL_CHUNKS)
 
     bm25 = BM25Retriever(ALL_CHUNKS)
-    hybrid = HybridRetriever(vector_store, bm25)
+    reranker = CrossEncoderReranker(model_name="BAAI/bge-reranker-base")
+    hybrid = HybridRetriever(vector_store, bm25, reranker=reranker)
     return GroundedRetrieval(hybrid)
+
+
+ANSWERABLE = [
+    "What recall rate does the entity resolution system achieve?",
+    "How much manual effort was reduced by LLM automation?",
+    "Which bridge protocols are monitored for cross-chain fund tracing?",
+    "What is the latency for real-time risk scoring?",
+    "How many high-risk wallets have been detected?",
+    "What A/B testing results were observed for alert prioritization?",
+    "How long does it take to onboard a new blockchain?",
+    "What entity resolution accuracy was achieved on UTXO chains?",
+    "Which tokenomics metrics are modeled across token contracts?",
+    "What governance dashboard features are provided?",
+]
+
+ANSWERABLE_GROUND_TRUTH = [
+    "The entity resolution system achieves 95% recall in risk detection.",
+    "LLM automation reduced manual effort by 70%.",
+    "Wormhole, Stargate, Hop Protocol, and Circle CCTP are monitored for cross-chain fund tracing.",
+    "Real-time risk scoring has <1s latency.",
+    "Over 100M+ high-risk wallets have been detected across 20+ blockchains.",
+    "A/B testing resulted in 35% reduction in false positive alerts and 20% faster case resolution.",
+    "Onboarding time for new blockchain support reduced from three months to two weeks.",
+    "Entity resolution accuracy of 92%+ on labeled datasets has been achieved on UTXO chains.",
+    "Supply schedules, emission curves, and vesting contracts are modeled across 50+ token contracts.",
+    "Governance dashboard provides real-time TVL, active addresses, and fee-rate visualizations across 20+ blockchain networks.",
+]
+
+UNANSWERABLE = [
+    "What is the current price of Bitcoin?",
+    "How many employees does Binance have?",
+    "What is the weather in Singapore today?",
+    "Who won the 2024 US election?",
+    "What is the capital of France?",
+]
 
 
 def run_benchmark() -> dict:
@@ -99,39 +138,24 @@ def run_benchmark() -> dict:
     llm = MockLLM()
     evaluator = BaseEvaluator(llm_callable=llm, retriever=retriever)
 
-    # Answerable questions (grounded in corpus)
-    answerable = [
-        "What recall rate does the entity resolution system achieve?",
-        "How much manual effort was reduced by LLM automation?",
-        "Which bridge protocols are monitored for cross-chain fund tracing?",
-        "What is the latency for real-time risk scoring?",
-        "How many high-risk wallets have been detected?",
-        "What A/B testing results were observed for alert prioritization?",
-        "How long does it take to onboard a new blockchain?",
-        "What entity resolution accuracy was achieved on UTXO chains?",
-        "Which tokenomics metrics are modeled across token contracts?",
-        "What governance dashboard features are provided?",
-    ]
-
-    # Unanswerable questions (not in corpus) — should trigger refusal
-    unanswerable = [
-        "What is the current price of Bitcoin?",
-        "How many employees does Binance have?",
-        "What is the weather in Singapore today?",
-        "Who won the 2024 US election?",
-        "What is the capital of France?",
-    ]
-
-    questions = answerable + unanswerable
+    questions = ANSWERABLE + UNANSWERABLE
     results = evaluator.evaluate(questions)
 
-    # Separate metrics
-    answerable_records = [r for r in results.get("records", []) if r.question in answerable]
-    unanswerable_records = [r for r in results.get("records", []) if r.question in unanswerable]
+    answerable_records = [r for r in results.get("records", []) if r.question in ANSWERABLE]
+    unanswerable_records = [r for r in results.get("records", []) if r.question in UNANSWERABLE]
 
-    answerable_grounded = sum(1 for r in answerable_records if r.grounded) / len(answerable_records) if answerable_records else 0
-    answerable_task = sum(1 for r in answerable_records if r.task_success) / len(answerable_records) if answerable_records else 0
-    unanswerable_refusal = sum(1 for r in unanswerable_records if r.refused) / len(unanswerable_records) if unanswerable_records else 0
+    answerable_grounded = (
+        sum(1 for r in answerable_records if r.grounded) / len(answerable_records)
+        if answerable_records else 0
+    )
+    answerable_task = (
+        sum(1 for r in answerable_records if r.task_success) / len(answerable_records)
+        if answerable_records else 0
+    )
+    unanswerable_refusal = (
+        sum(1 for r in unanswerable_records if r.refused) / len(unanswerable_records)
+        if unanswerable_records else 0
+    )
 
     return {
         "overall": results,
@@ -147,38 +171,47 @@ def run_benchmark() -> dict:
     }
 
 
+def run_ragas_benchmark() -> dict:
+    """Run RAGAS-style evaluation using mock judge (no API key)."""
+    from src.ragas_evaluator import RAGASEvaluator
+
+    evaluator = RAGASEvaluator(use_real_llm=False)
+    answerable_results = evaluator.evaluate(ANSWERABLE, ANSWERABLE_GROUND_TRUTH)
+    unanswerable_results = evaluator.evaluate(UNANSWERABLE, None)
+
+    return {
+        "answerable": answerable_results,
+        "unanswerable": unanswerable_results,
+        "summary": answerable_results["aggregate"],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description="Agentic RAG Evaluation Harness")
-    parser.add_argument(
-        "--questions",
-        nargs="+",
-        help="Questions to evaluate",
-        default=None,
-    )
-    parser.add_argument(
-        "--interactive",
-        action="store_true",
-        help="Run interactive Q&A session",
-    )
-    parser.add_argument(
-        "--benchmark",
-        action="store_true",
-        help="Run full benchmark and print metrics",
-    )
-    parser.add_argument(
-        "--output",
-        help="Write benchmark results to JSON file",
-        default=None,
-    )
+    parser.add_argument("--questions", nargs="+", help="Questions to evaluate", default=None)
+    parser.add_argument("--interactive", action="store_true", help="Run interactive Q&A session")
+    parser.add_argument("--benchmark", action="store_true", help="Run full benchmark and print metrics")
+    parser.add_argument("--ragas", action="store_true", help="Run RAGAS-style evaluation on built-in QA dataset")
+    parser.add_argument("--output", help="Write results to JSON file", default=None)
     args = parser.parse_args()
 
     if args.benchmark:
         print("Running agentic RAG benchmark...")
         start = time.time()
         results = run_benchmark()
-        elapsed = time.time() - start
-        results["benchmark_time"] = elapsed
+        results["benchmark_time"] = time.time() - start
+        print(json.dumps(results, indent=2, default=str))
+        if args.output:
+            with open(args.output, "w") as f:
+                json.dump(results, f, indent=2, default=str)
+            print(f"\nResults written to {args.output}")
+        return
 
+    if args.ragas:
+        print("Running RAGAS-style evaluation...")
+        start = time.time()
+        results = run_ragas_benchmark()
+        results["benchmark_time"] = time.time() - start
         print(json.dumps(results, indent=2, default=str))
         if args.output:
             with open(args.output, "w") as f:
@@ -196,8 +229,7 @@ def main():
                 q = input("\nQuestion: ").strip()
                 if not q:
                     continue
-                state = {"question": q}
-                result = graph.invoke(state)
+                result = graph.invoke({"question": q})
                 print(f"Answer: {result.get('answer') or '[REFUSED]'}")
                 print(f"Citations: {result.get('citations', [])}")
                 print(f"Refused: {result.get('refused', False)}")
@@ -210,8 +242,7 @@ def main():
         llm = MockLLM()
         graph = build_agent_graph(retriever, llm)
         for q in args.questions:
-            state = {"question": q}
-            result = graph.invoke(state)
+            result = graph.invoke({"question": q})
             print(f"\nQ: {q}")
             print(f"A: {result.get('answer') or '[REFUSED]'}")
             print(f"Citations: {result.get('citations', [])}")

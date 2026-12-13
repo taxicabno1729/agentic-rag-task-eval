@@ -4,3 +4,7 @@ __pycache__/
 .env
 node_modules/
 .DS_Store
+results_baseline.json
+results_ragas_baseline.json
+__pycache__/
+*.pyc

@@ -1,0 +1,243 @@
+{
+  "answerable": {
+    "faithfulness": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "answer_relevancy": [
+      0.13333333333333333,
+      0.0,
+      0.0,
+      0.13333333333333333,
+      0.0,
+      0.0,
+      0.0,
+      0.13333333333333333,
+      0.0,
+      0.16666666666666666
+    ],
+    "context_precision": [
+      0.05039493118136867,
+      0.04746156929645477,
+      0.08364910375652697,
+      0.0667493560865211,
+      0.0593793068245623,
+      0.0676463503201882,
+      0.030819112455164503,
+      0.07458300621120241,
+      0.06555521532307082,
+      0.021557238979759023
+    ],
+    "context_recall": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "per_question": [
+      {
+        "question": "What recall rate does the entity resolution system achieve?",
+        "answer": "Based on the provided documents, entity resolution & taint analysis form the backbone of blockchain compliance. [[AML-01]]",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.13333333333333333,
+        "context_precision": 0.05039493118136867,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "How much manual effort was reduced by LLM automation?",
+        "answer": "Based on the provided documents, led the design, development, and maintenance of 3 products through setting\nup product analytics, a/b testing, client engagement, and product\nrecommendations. [[AML-06]...",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.04746156929645477,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "Which bridge protocols are monitored for cross-chain fund tracing?",
+        "answer": "Based on the provided documents, cross-chain protocol monitoring: wormhole, across, allbridge, circle cctp,\nhop protocol, and thorswap are monitored for liquidity shifts, volume\nchanges, and fee-route...",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.08364910375652697,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "What is the latency for real-time risk scoring?",
+        "answer": "Based on the provided documents, entity resolution & taint analysis form the backbone of blockchain compliance. [[AML-01]]",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.13333333333333333,
+        "context_precision": 0.0667493560865211,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "How many high-risk wallets have been detected?",
+        "answer": "Based on the provided documents, cross-chain protocol monitoring: wormhole, across, allbridge, circle cctp,\nhop protocol, and thorswap are monitored for liquidity shifts, volume\nchanges, and fee-route...",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.0593793068245623,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "What A/B testing results were observed for alert prioritization?",
+        "answer": "Based on the provided documents, a/b testing on alert prioritization algorithms resulted in 35% reduction\nin false positive alerts and 20% faster case resolution times for\ncompliance teams. [[AML-05]]",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.0676463503201882,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "How long does it take to onboard a new blockchain?",
+        "answer": "Based on the provided documents, bridge protocol analytics: event-based elts for wormhole, stargate, hop\nprotocol, and circle cctp cover evms, optimistic rollups, svm, and utxo\nblockchain families. [[...",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.030819112455164503,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "What entity resolution accuracy was achieved on UTXO chains?",
+        "answer": "Based on the provided documents, fund tracing across utxo architectures (bitcoin, stellar soroban) follows\nlock/spend patterns with graph-based clustering. [[ONC-04]]",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.13333333333333333,
+        "context_precision": 0.07458300621120241,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "Which tokenomics metrics are modeled across token contracts?",
+        "answer": "Based on the provided documents, tokenomics modeling: supply schedules, emission curves, and vesting\ncontracts are parsed and modeled across 50+ token contracts. [[ONC-05]]",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.06555521532307082,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      },
+      {
+        "question": "What governance dashboard features are provided?",
+        "answer": "Based on the provided documents, governance dashboard: real-time tvl, active addresses, and fee-rate\nvisualizations for staking contracts across evm and solana. [[ONC-06]]",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.16666666666666666,
+        "context_precision": 0.021557238979759023,
+        "context_recall": 1.0,
+        "num_contexts": 5
+      }
+    ],
+    "aggregate": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.056666666666666664,
+      "context_precision": 0.05677951904348187,
+      "context_recall": 1.0,
+      "ragas_score": 0.10735648746728088
+    }
+  },
+  "unanswerable": {
+    "faithfulness": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "answer_relevancy": [
+      0.15384615384615385,
+      0.0,
+      0.15384615384615385,
+      0.16666666666666666,
+      0.16666666666666666
+    ],
+    "context_precision": [
+      0.024385145440679813,
+      0.002807411566535654,
+      0.0072122560955767195,
+      0.008564234787134885,
+      0.015728189085853318
+    ],
+    "context_recall": [],
+    "per_question": [
+      {
+        "question": "What is the current price of Bitcoin?",
+        "answer": "Based on the provided documents, led the design, development, and maintenance of 3 products through setting\nup product analytics, a/b testing, client engagement, and product\nrecommendations. [[AML-06]...",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.15384615384615385,
+        "context_precision": 0.024385145440679813,
+        "context_recall": null,
+        "num_contexts": 5
+      },
+      {
+        "question": "How many employees does Binance have?",
+        "answer": "Based on the provided documents, led the design, development, and maintenance of 3 products through setting\nup product analytics, a/b testing, client engagement, and product\nrecommendations. [[AML-06]...",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.002807411566535654,
+        "context_recall": null,
+        "num_contexts": 5
+      },
+      {
+        "question": "What is the weather in Singapore today?",
+        "answer": "Based on the provided documents, multi-hop fund tracing follows lock/burn events across bridge protocols\n(wormhole, stargate, hop protocol, circle cctp) to trace destination-side\nmint/release events. ...",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.15384615384615385,
+        "context_precision": 0.0072122560955767195,
+        "context_recall": null,
+        "num_contexts": 5
+      },
+      {
+        "question": "Who won the 2024 US election?",
+        "answer": "Based on the provided documents, entity resolution & taint analysis form the backbone of blockchain compliance. [[AML-01]]",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.16666666666666666,
+        "context_precision": 0.008564234787134885,
+        "context_recall": null,
+        "num_contexts": 5
+      },
+      {
+        "question": "What is the capital of France?",
+        "answer": "Based on the provided documents, led the design, development, and maintenance of 3 products through setting\nup product analytics, a/b testing, client engagement, and product\nrecommendations. [[AML-06]...",
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.16666666666666666,
+        "context_precision": 0.015728189085853318,
+        "context_recall": null,
+        "num_contexts": 5
+      }
+    ],
+    "aggregate": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.1282051282051282,
+      "context_precision": 0.011739447395156078,
+      "context_recall": null,
+      "ragas_score": 0.031920705488011736
+    }
+  },
+  "retriever": {
+    "reranker_requested": true,
+    "reranker_model": "BAAI/bge-reranker-base",
+    "reranker_available": true,
+    "reranker_error": null
+  },
+  "summary": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.056666666666666664,
+    "context_precision": 0.05677951904348187,
+    "context_recall": 1.0,
+    "ragas_score": 0.10735648746728088
+  },
+  "benchmark_time": 16.009686946868896
+}

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from typing import List
@@ -92,7 +93,14 @@ def build_retriever() -> GroundedRetrieval:
     vector_store.add_chunks(ALL_CHUNKS)
 
     bm25 = BM25Retriever(ALL_CHUNKS)
-    reranker = CrossEncoderReranker(model_name="BAAI/bge-reranker-base")
+    # RERANKER_MODEL swaps the cross-encoder; RERANKER_OFF=1 disables it so a
+    # baseline and a reranked run can be compared under identical conditions.
+    if os.environ.get("RERANKER_OFF") == "1":
+        reranker = None
+    else:
+        reranker = CrossEncoderReranker(
+            model_name=os.environ.get("RERANKER_MODEL", "BAAI/bge-reranker-base")
+        )
     hybrid = HybridRetriever(vector_store, bm25, reranker=reranker)
     return GroundedRetrieval(hybrid)
 
@@ -182,6 +190,7 @@ def run_ragas_benchmark() -> dict:
     return {
         "answerable": answerable_results,
         "unanswerable": unanswerable_results,
+        "retriever": evaluator.retriever_meta,
         "summary": answerable_results["aggregate"],
     }
 

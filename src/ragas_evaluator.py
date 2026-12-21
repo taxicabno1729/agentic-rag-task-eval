@@ -150,6 +150,7 @@ class RAGASEvaluator:
         self.mock_judge = MockRagasJudge()
         self.ragas_metrics = {}
         self.real_llm = None
+        self.retriever_meta: dict[str, Any] = {}
 
         if self.use_real_llm and openai_api_key:
             self.real_llm = ChatOpenAI(
@@ -161,6 +162,16 @@ class RAGASEvaluator:
     def _build_ragas_dataset(self, questions: list[str], ground_truths: Optional[list[str]] = None) -> list[RAGASRecord]:
         """Run the RAG pipeline and collect data for RAGAS evaluation."""
         retriever = build_retriever()
+        hybrid = getattr(retriever, "retriever", None)
+        reranker = getattr(hybrid, "reranker", None)
+        self.retriever_meta = {
+            "reranker_requested": reranker is not None,
+            "reranker_model": getattr(reranker, "model_name", None) if reranker is not None else None,
+            "reranker_available": bool(
+                reranker is not None and getattr(reranker, "is_available", lambda: False)()
+            ),
+            "reranker_error": getattr(reranker, "load_error", None) if reranker is not None else None,
+        }
         llm = MockLLM()
 
         records = []

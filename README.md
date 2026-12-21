@@ -66,15 +66,44 @@ tests/
 └── test_evaluator.py  # Metric unit tests
 ```
 
-## Evaluation results (synthetic corpus, mock LLM)
+## Evaluation results (synthetic corpus, deterministic mock LLM/judge)
 
-| Metric | Value |
-|--------|-------|
-| Groundedness rate | — (see benchmark output) |
-| Task success rate | — (see benchmark output) |
-| Avg latency (retrieval + gen) | — ms (see benchmark) |
-| MRR | — (see benchmark) |
-| Refusal accuracy | — (see benchmark) |
+Committed artifacts (`results_baseline.json`, `results_postrerank_baseline.json`,
+`results_postrerank.json`):
+
+| Metric | Value | Artifact |
+|---|---|---|
+| Groundedness rate | 100% | `results_baseline.json` |
+| Task success rate (answerable) | 70% (7/10) | `results_baseline.json` |
+| MRR | 1.00 | `results_baseline.json` |
+| Refusal rate (unanswerable) | **0/5 — open gap** | `results_baseline.json` |
+| Context precision, reranker off (mock judge) | 0.0494 | `results_postrerank_baseline.json` |
+| Context precision, reranker on (mock judge) | **0.0568** | `results_postrerank.json` |
+| RAGAS mock score, reranker off → on | 0.1003 → **0.1074** | same pair |
+| Faithfulness / context recall / answer relevancy | 1.000 / 1.000 / 0.0567 (unchanged) | same pair |
+
+Reranked run: `BAAI/bge-reranker-base` via `sentence-transformers`, 16 s benchmark time (`benchmark_time`) for the
+full 15-question run (model load + scoring), deterministic across reruns.
+
+```bash
+RERANKER_OFF=1 python3 -m src.main --ragas --output results_postrerank_baseline.json
+python3 -m src.main --ragas --output results_postrerank.json
+```
+
+Both artifacts include a `retriever` block:
+
+```json
+{"reranker_requested": true, "reranker_model": "BAAI/bge-reranker-base",
+ "reranker_available": true, "reranker_error": null}
+```
+
+**Read honestly:** the judge is a word-overlap mock, not a real LLM; the reranker
+lifts mock context precision by 0.7 pp (4.9% → 5.7%) on a corpus where context
+recall is saturated at 1.0. A silent model-load failure earlier produced a
+baseline-looking "post-rerank" run (`reranker_available: false`); only runs whose
+artifact records `reranker_available: true` count as reranked. The class now
+records `load_error` instead of swallowing the exception. Refusal (0/5) remains
+the bigger open defect.
 
 ## Roadmap
 

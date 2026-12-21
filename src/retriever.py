@@ -220,11 +220,14 @@ class CrossEncoderReranker:
     def __init__(self, model_name: str = "BAAI/bge-reranker-base"):
         self.model_name = model_name
         self.model = None
+        self.load_error = None
         if CrossEncoder is None:
+            self.load_error = "sentence_transformers.CrossEncoder import failed"
             return
         try:
             self.model = CrossEncoder(model_name)
-        except Exception:
+        except Exception as exc:
+            self.load_error = f"{type(exc).__name__}: {str(exc)[:200]}"
             self.model = None
 
     def is_available(self) -> bool:

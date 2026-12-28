@@ -1,6 +1,6 @@
 # Agentic RAG Task Evaluation Harness
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 Evaluation harness for **agentic retrieval-augmented generation** systems:
 retrieval, grounding, refusal, and task-success metrics measured end-to-end.
